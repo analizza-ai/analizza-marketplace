@@ -34,7 +34,8 @@ argument-hint: "Sem argumentos — o nome vem da pasta raiz; linguagem, group, p
 ├── docker-compose.yml           Postgres
 ├── Makefile
 ├── .gitignore
-└── <arquivo do SDD>             convenções de arquitetura
+├── <arquivo do SDD>             convenções de arquitetura
+└── CLAUDE.md                    regras que todo agente lê (nome dos handlers)
 ```
 
 ## Quando usar
@@ -342,6 +343,14 @@ gravando só o bloco
 marcadores e o bloco do outro idioma.
 
 Se o arquivo de destino já existir, **acrescente uma seção**, nunca sobrescreva.
+
+Em seguida, acrescente ao `CLAUDE.md` da raiz a seção de
+[claude-md-handlers.md.template](./templates/claude-md-handlers.md.template),
+com `{conventions-file}` = o destino que acabou de gravar (crie o `CLAUDE.md`
+com um título `# {project-name}` se ele não existir). Pule se
+`grep -qE '^#{1,4} Nome dos handlers$' CLAUDE.md` já achar. O `CLAUDE.md` entra
+em contexto sozinho; o arquivo de convenções pode não ser lido — por isso a
+regra de nome mora nos dois.
 
 **Crie a árvore de diretórios vazia das camadas descritas no documento**, com
 um `.gitkeep` em cada pasta-folha. O diretório-fonte é `src/main/kotlin`

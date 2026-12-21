@@ -241,6 +241,14 @@ ou [EntrypointHasIntegrationTestIT.java.template](./templates/backend/source/jav
 Se o projeto já tiver uma regra de mesmo propósito com outro nome, substitua-a
 por esta e diga ao usuário.
 
+Grave também `{it-src}/architecture/HandlerNamingIT.{kt|java}` a partir de
+[HandlerNamingIT.kt.template](./templates/backend/source/kotlin/HandlerNamingIT.kt.template)
+ou [HandlerNamingIT.java.template](./templates/backend/source/java/HandlerNamingIT.java.template):
+quem implementa `CommandHandler` ou `ResultCommandHandler` termina em
+`CommandHandler`; quem implementa `QueryHandler`, em `QueryHandler`. A regra
+olha os contratos do `buildingBlocks` em `{base-package}.application`; num
+projeto sem eles (ou ainda sem handler), ela passa vazia.
+
 ### Passo 6 — Teste de mutação (Pitest)
 
 Cobertura diz que a linha rodou; teste de mutação diz se algum teste notaria
@@ -447,7 +455,7 @@ find . -path '*/build/test-results/test/*.xml' -not -path '*/node_modules/*' \
 ```
 
 Exija `EXIT=0` nos dois e, nos XML de `integrationTest`, `failures="0"
-errors="0"` com `ApplicationContextIT` e `EntrypointHasIntegrationTestIT`
+errors="0"` com `ApplicationContextIT`, `EntrypointHasIntegrationTestIT` e `HandlerNamingIT`
 presentes (`tests` ≥ 1 em cada). `./gradlew test` não pode subir container: o
 segundo `find` acima — sobre os XML de `test`, nunca sobre os de
 `integrationTest` — não pode imprimir nenhum arquivo; um `grep -c` sobre o log
@@ -472,6 +480,31 @@ package {base-package};
 
 @org.springframework.web.bind.annotation.RestController
 public class SemTesteController {
+}
+```
+
+Prove o mesmo para o nome dos handlers (só se o projeto tiver os contratos em
+`{base-package}.application`): crie um handler descartável sem o sufixo, exija
+falha de `HandlerNamingIT` nomeando `SemSufixo`, apague-o e rode de novo até
+verde.
+
+```kotlin
+// {mutation-module}/src/main/{src-dir}/{base-package}/application/SemSufixo.kt (descartavel)
+package {base-package}.application
+
+class SemSufixoCommand : CommandBase()
+class SemSufixo : CommandHandler<SemSufixoCommand> {
+    override fun handle(command: SemSufixoCommand) {}
+}
+```
+
+```java
+// {mutation-module}/src/main/{src-dir}/{base-package}/application/SemSufixo.java (descartavel)
+package {base-package}.application;
+
+public class SemSufixo implements CommandHandler<SemSufixo.Cmd> {
+    public static class Cmd extends CommandBase {}
+    @Override public void handle(Cmd command) {}
 }
 ```
 
@@ -508,7 +541,7 @@ test` em cada diretório) com exit 0. Prove o typecheck: acrescente num arquivo
 Informe: escopo, linguagem, DSL, banco, layout e `{it-module}`; os arquivos
 criados e movidos; os `EXIT=` e as contagens dos XML; o mutation score de
 `{mutation-module}` com as classes de mutantes sobreviventes; as provas de
-falha (regra e typecheck); onde as regras de projeto foram gravadas; e o que não verificou.
+falha (regras `EntrypointHasIntegrationTestIT` e `HandlerNamingIT`, e typecheck); onde as regras de projeto foram gravadas; e o que não verificou.
 
 Se o projeto chama HTTP externo (cliente `RestClient`, `WebClient`, `Feign` ou
 SDK de terceiro no `-core`), pergunte se quer WireMock no `BaseIntegrationTest`

@@ -192,6 +192,13 @@ Um caso de uso atravessa assim:
    implementando o contrato do `buildingBlocks` (`CommandHandler`,
    `ResultCommandHandler` ou `QueryHandler`). Orquestra: carrega pelo
    repositório, chama a regra de domínio, persiste, devolve o Result.
+
+   **Nome do handler.** Diz o lado do CQRS que ele implementa: quem implementa
+   `CommandHandler` ou `ResultCommandHandler` termina em `CommandHandler`
+   (`Create<Agregado>CommandHandler`); quem implementa `QueryHandler` termina
+   em `QueryHandler` (`Get<Agregado>QueryHandler`). O teste unitário segue a
+   classe (`Create<Agregado>CommandHandlerTest`). `HandlerNamingIT` (gravado
+   pela `analizza-integration-test`) falha o build quando o sufixo não bate.
 4. **Domain** no `-core`, em `domain/`: onde a decisão de negócio acontece de
    fato.
 5. **Adapter** no `-core`, em `infrastructure/repositories/`: implementa a
@@ -221,11 +228,12 @@ pacotes: `{package}.application` e `{package}.domain` (`{language}` puro, sem
 Spring) e `{package}.presenter.exception`. Quando usar cada um:
 <!-- fim se java -->
 
-- **`CommandHandler<TCommand>`** — escrita sem retorno.
+- **`CommandHandler<TCommand>`** — escrita sem retorno (a classe termina em `CommandHandler`).
 - **`CommandBase` / `QueryBase`** — implementações prontas de `Command` e
   `Query` que geram o `id` via UUID aleatório. Estenda-as em vez de
   implementar a interface do zero quando não precisar de um id customizado.
-- **`ResultCommandHandler<TCommand, TResult>`** — escrita com retorno. É o
+- **`ResultCommandHandler<TCommand, TResult>`** — escrita com retorno (a classe
+  também termina em `CommandHandler`). É o
   caso mais comum: a maioria dos casos de uso de escrita confirma algo ao
   chamador (id gerado, estado resultante). Um handler pode ser quase
   passthrough para uma porta de `infrastructure/` e ainda assim existir de
@@ -235,7 +243,7 @@ Spring) e `{package}.presenter.exception`. Quando usar cada um:
   Repare que **`ResultCommand` não estende `Command`**: um `ResultCommand`
   não tem `id`. Se o caso de uso precisar de um identificador de
   correlação, declare o campo você mesmo — o contrato não empresta um.
-- **`QueryHandler<TQuery, TResult>`** — leitura.
+- **`QueryHandler<TQuery, TResult>`** — leitura (a classe termina em `QueryHandler`).
 - **`Entity`** — base para agregado que valida sua própria invariante ao
   nascer, via `checkAllRules(...)`. Herdar de `Entity` **sem** chamar
   `checkAllRules` é caso normal, não esquecimento: quando a invariante
