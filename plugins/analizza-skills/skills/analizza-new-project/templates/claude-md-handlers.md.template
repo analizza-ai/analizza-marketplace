@@ -1,0 +1,7 @@
+## Nome dos handlers
+
+Handler de escrita (implementa `CommandHandler` ou `ResultCommandHandler`)
+termina em `CommandHandler`; de leitura (`QueryHandler`), em `QueryHandler` —
+`Create<Agregado>CommandHandler`, `Get<Agregado>QueryHandler`. A regra completa
+está em [{conventions-file}]({conventions-file}), *A fatia vertical*; o
+`HandlerNamingIT` (gravado pela `analizza-integration-test`) a cobra no build.

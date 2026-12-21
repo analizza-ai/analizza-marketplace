@@ -1,0 +1,58 @@
+package {base-package}.architecture;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+/**
+ * O nome do handler diz o lado do CQRS: quem implementa CommandHandler ou
+ * ResultCommandHandler termina em CommandHandler; quem implementa QueryHandler
+ * termina em QueryHandler. Regra completa no arquivo de convencoes do
+ * projeto ("A fatia vertical").
+ *
+ * So classes de producao: um duble de teste que implementa o contrato nao
+ * entra. allowEmptyShould(true) porque um projeto sem nenhum handler ainda nao
+ * tem o que checar.
+ */
+@Tag("integration")
+class HandlerNamingIT {
+
+    private static final String COMMAND_HANDLER = "{base-package}.application.CommandHandler";
+    private static final String RESULT_COMMAND_HANDLER = "{base-package}.application.ResultCommandHandler";
+    private static final String QUERY_HANDLER = "{base-package}.application.QueryHandler";
+
+    private final JavaClasses importadas = new ClassFileImporter()
+            .withImportOption(new ImportOption.DoNotIncludeTests())
+            .importPackages("{base-package}");
+
+    @Test
+    void quemImplementaCommandHandlerTerminaEmCommandHandler() {
+        classes().that().implement(COMMAND_HANDLER).and().areNotInterfaces()
+                .should().haveSimpleNameEndingWith("CommandHandler")
+                .because("handler de escrita termina em CommandHandler")
+                .allowEmptyShould(true)
+                .check(importadas);
+    }
+
+    @Test
+    void quemImplementaResultCommandHandlerTerminaEmCommandHandler() {
+        classes().that().implement(RESULT_COMMAND_HANDLER).and().areNotInterfaces()
+                .should().haveSimpleNameEndingWith("CommandHandler")
+                .because("handler de escrita, com ou sem retorno, termina em CommandHandler")
+                .allowEmptyShould(true)
+                .check(importadas);
+    }
+
+    @Test
+    void quemImplementaQueryHandlerTerminaEmQueryHandler() {
+        classes().that().implement(QUERY_HANDLER).and().areNotInterfaces()
+                .should().haveSimpleNameEndingWith("QueryHandler")
+                .because("handler de leitura termina em QueryHandler")
+                .allowEmptyShould(true)
+                .check(importadas);
+    }
+}
